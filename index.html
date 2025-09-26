@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Minimal Platformer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="game" width="1200" height="600"></canvas>
+    <div id="hud">Two worlds at once: control both!  ←/→ move, Space/↑ jump, S/↓ interact • Both gates must close to win • Any death restarts (R)</div>
+  </div>
+  <script type="module">
+    import { bootstrap } from './js/game.js';
+    bootstrap();
+  </script>
+</body>
+</html>
