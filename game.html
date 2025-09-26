@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dual-Screen Platformer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <div>
+        <div class="title">Level <span id="levelNum">1</span></div>
+        <div class="sub">Goal: get <strong>both</strong> players into their doors</div>
+      </div>
+
+      <div class="controls">
+        <button id="restartBtn" title="R">Restart</button>
+        <button id="guideBtn" title="Controls / Guide">Guide</button>
+        <button id="settingsBtn" title="Settings">Settings</button>
+        <div class="hud">
+          <span class="pill">← → move</span>
+          <span class="pill">↑ jump</span>
+          <span class="pill">R restart</span>
+          <span class="pill">60fps</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="canv-wrap">
+      <canvas id="left" width="720" height="540"></canvas>
+      <div class="divider"><div class="bar"></div></div>
+      <canvas id="right" width="720" height="540"></canvas>
+    </div>
+
+    <footer>
+      <div class="status" id="statusText">Reach both doors</div>
+      <div class="sub">Clean, minimalist pixel style. Move in sync, finish together.</div>
+    </footer>
+  </div>
+
+  <!-- Center overlay for Game Over / Level Complete -->
+  <div id="centerOverlay" class="center-overlay">
+    <div class="panel">
+      <div id="centerTitle" class="co-title">Game Over</div>
+      <div id="centerSub" class="co-sub">Press any key or Restart</div>
+    </div>
+  </div>
+
+  <!-- Loading animation shown on boot -->
+  <div id="loadingPane" class="loading-pane">
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+    <div class="loader-dot"></div>
+  </div>
+
+  <!-- Guide modal -->
+  <div id="guideModal" class="modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>Guide</div>
+        <button data-close-modal aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Both players respond to the same input.</p>
+        <ul>
+          <li><b>←</b> move left</li>
+          <li><b>→</b> move right</li>
+          <li><b>↑</b> jump</li>
+          <li><b>R</b> restart</li>
+        </ul>
+        <p>Win by placing <em>both</em> players in their doors.</p>
+      </div>
+    </div>
+  </div>
+
+<!-- Settings modal -->
+<div id="settingsModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>Settings</div>
+      <button data-close-modal aria-label="Close">✕</button>
+    </div>
+
+    <div class="modal-body grid">
+      <label>Left player color <input type="color" id="colorL"></label>
+      <label>Right player color <input type="color" id="colorR"></label>
+      <label>Door color <input type="color" id="colorDoor"></label>
+      <label>Jump Speed <input type="number" id="jumpSpeed" step="10"></label>
+      <label>Max Speed <input type="number" id="moveMax" step="5"></label>
+
+      <!-- NEW: Audio controls -->
+      <label>Sound (Master)
+        <input type="range" id="modalVolume" min="0" max="1" step="0.01" value="0.7">
+      </label>
+      <label >Mute <input type="checkbox" id="modalMute"></label>
+    </div>
+
+    <div class="modal-foot">
+      <button id="settingsSave">Save</button>
+      <!-- NEW: back to home -->
+      <a id="homeBtn" href="index.html" class="link-home" style="margin-left:auto">← Home</a>
+    </div>
+  </div>
+</div>
+
+  
+
+  <!-- Load order matters -->
+  <script src="levels/config.js"></script>
+
+  <!-- Levels -->
+  <script src="levels/level1.js"></script>
+  <script src="levels/level2.js"></script>
+  <script src="levels/level3.js"></script>
+  <script src="levels/level4.js"></script>
+  <script src="levels/level5.js"></script>
+
+  <!-- Level index (selects based on ?level=) -->
+  <script src="levels/index.js"></script>
+
+  <!-- Engine & game -->
+  <script src="physics.js"></script>
+  <script src="input.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

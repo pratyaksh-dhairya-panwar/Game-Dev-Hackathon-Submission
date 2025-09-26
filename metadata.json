@@ -1,0 +1,17 @@
+{
+  "team_name": "Brute Force",
+  "team_members": [
+    { "name": "Pratyaksh Dhairya Panwar", "email": "pratyakshdpanwar@gmail.com"},
+    { "name": "Sahil Mittal"},
+    { "name": "Rohan Chaturvedi"},
+    { "name": "Ishita Jain"}
+  ],
+  "game_title": "Dual-Screen Platformer",
+  "engine_used": "Custom HTML5/Canvas/JS",
+  "platforms": ["Web (HTML5)"],
+  "description_short": "A minimalist two-screen platformer where both characters move together. Reach both exits in sync while asymmetric triggers subtly change the terrain.",
+  "source_code": {
+    "repo": "https://github.com/pratyaksh-dhairya-panwar/Game-Dev-Hackathon-Submission",
+    "license": "MIT"
+  }
+}

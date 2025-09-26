@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dual-Screen Platformer — Home</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <style>
+    /* ===== Reset / Base ===== */
+    * { box-sizing: border-box; }
+    html, body { height: 100%;
+      overflow-y: hidden;  /* 🚫 disables vertical scroll */
+ }
+    body {
+      margin: 0;
+      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color: #eaf2ff;
+      background: radial-gradient(1200px 700px at 50% 15%, #0f1530, #070b16 55%, #050915);
+      overflow-x: hidden;
+    }
+
+    /* ===== Animated background ===== */
+    .bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob {
+      position: absolute; width: 60vmax; height: 60vmax; border-radius: 50%;
+      filter: blur(60px); opacity: .18; transform: translate(-50%, -50%);
+      animation: float 18s ease-in-out infinite; mix-blend-mode: screen;
+    }
+    .b1 { background: #5ea1ff; top: 15%; left: 20%; animation-delay: -3s; }
+    .b2 { background: #7effb2; top: 80%; left: 65%; animation-delay: -7s; width: 48vmax; height: 48vmax; }
+    .b3 { background: #9c7dff; top: 50%; left: 90%; animation-delay: -11s; width: 52vmax; height: 52vmax; }
+    @keyframes float { 0%,100% { transform: translate(-50%,-50%) scale(1) } 50% { transform: translate(calc(-50% + 2vw), calc(-50% + 1vh)) scale(1.05) } }
+    .stars {
+      position: absolute; inset: -200px; background:
+        radial-gradient(2px 2px at 20% 30%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(2px 2px at 80% 70%, rgba(255,255,255,.6), transparent 60%),
+        radial-gradient(1.5px 1.5px at 60% 20%, rgba(255,255,255,.4), transparent 60%),
+        radial-gradient(1.5px 1.5px at 35% 75%, rgba(255,255,255,.4), transparent 60%),
+        radial-gradient(1.5px 1.5px at 10% 60%, rgba(255,255,255,.35), transparent 60%),
+        radial-gradient(1.5px 1.5px at 90% 40%, rgba(255,255,255,.35), transparent 60%);
+      opacity:.35; animation: twinkle 6s ease-in-out infinite;
+    }
+    @keyframes twinkle { 0%,100% {opacity:.25} 50% {opacity:.55} }
+
+    /* ===== Layout Card ===== */
+    .wrap { min-height: 100%; display: grid; place-items: center; padding: 28px 18px; position: relative; z-index: 1; }
+    .card {
+      width: min(1100px, 94vw);
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: 0 30px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.2);
+      backdrop-filter: blur(10px);
+      padding: clamp(18px, 4vw, 28px);
+    }
+
+    /* Header row in card */
+    .top { display: grid; grid-template-columns: 1.2fr auto; gap: clamp(12px, 3.6vw, 22px); align-items: center; }
+    @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
+
+    .logo { display: flex; align-items: center; gap: 16px; }
+    .mark {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: conic-gradient(from 210deg, #9c7dff, #5ea1ff, #7effb2, #ffd166, #9c7dff);
+      box-shadow: 0 10px 24px rgba(0,0,0,.35); position: relative;
+    }
+    .mark::after{ content:""; position:absolute; inset:5px; border-radius:12px; background:#0b1022; box-shadow: inset 0 0 0 2px rgba(255,255,255,.12); }
+    h1 { margin: 0; font: 900 clamp(22px, 5vw, 38px)/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.2px; }
+    .tag { margin: 6px 0 0 0; color:#bdd0ff; font-size: clamp(13px, 2.6vw, 16px); }
+
+    .cta { display: grid; grid-auto-flow: column; gap: 10px; justify-content: end; align-items: center; }
+    @media (max-width: 900px){ .cta{ justify-content: stretch } }
+    .btn {
+      appearance: none; border: 0; padding: 12px 16px; border-radius: 14px;
+      font: 800 14px ui-monospace,monospace; cursor: pointer;
+      transition: transform .06s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .btn:active { transform: translateY(1px) scale(.99); }
+    .btn-primary { background: linear-gradient(180deg, #9fb7ff, #7aa0ff); color: #0a1020; box-shadow: 0 10px 30px rgba(125,161,255,.45); }
+    .btn-ghost { background: rgba(255,255,255,.08); color: #eaf2ff; border: 1px solid rgba(255,255,255,.16); }
+    .btn-primary:hover { filter: brightness(.98) }
+
+/* ===== Level Path (center nodes on the line) ===== */
+:root{ --green:#16d36f; --track:#9fb7ff44; --dot:#9fb7ff55; }
+
+.path {
+  margin-top: 16px; padding: 18px; border-radius: 16px;
+  background: rgba(8,12,24,.6); border: 1px solid rgba(255,255,255,.08);
+}
+.path h3 { margin: 0 0 12px 0; font: 700 13px ui-monospace,monospace; color:#cfe1ff; }
+
+/* Grid columns: seg | node | seg | node | ... | seg tail
+   Rows: top spacer | LINE | bottom spacer */
+.track{
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr repeat(9, auto 1fr);
+  grid-template-rows: 1fr 4px 1fr;
+  align-items: center;
+  row-gap: 0; column-gap: 0;
+  height: 72px;
+  padding: 0 6px;
+}
+
+/* Base line that runs under everything */
+.track::before{
+  content:""; grid-column: 1 / -1; grid-row: 2;
+  height: 4px; background: linear-gradient(90deg, var(--track), transparent 80%);
+  border-radius: 99px; position: absolute; left: 2%; right: 2%;
+}
+
+/* Segments sit exactly on row 2 (the line) */
+.seg{
+  grid-row: 2;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, var(--dot) 10px 14px);
+  border-radius: 99px;
+}
+.seg.unlocked{
+  background: linear-gradient(90deg, rgba(22,211,111,.85), rgba(22,211,111,.65));
+  box-shadow: 0 0 18px rgba(22,211,111,.35);
+}
+
+/* Nodes also on row 2; no translateY needed */
+.node{
+  grid-row: 2;
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.18);
+  background: #0f1629; color:#eaf2ff; display:grid; place-items:center;
+  font: 800 13px ui-monospace,monospace; cursor: pointer; z-index: 1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+}
+.node.unlocked{
+  background: var(--green); color: #062015; border-color: transparent;
+  box-shadow: 0 8px 20px rgba(22,211,111,.35), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.node:hover { filter: brightness(1.05); }
+
+/* "Coming soon" label aligned with the line as well */
+.soon {
+  grid-row: 2; justify-self: end; align-self: center;
+  color:#9fb7ff99; font: 600 12px ui-monospace,monospace; margin-left: 8px;
+}
+
+
+    /* ===== Themes ===== */
+    .themes {
+      margin-top: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    @media (max-width: 1000px){ .themes{ grid-template-columns: repeat(2, 1fr) } }
+    @media (max-width: 560px){ .themes{ grid-template-columns: 1fr } }
+    .theme {
+      background: rgba(8,12,24,.6); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 14px;
+    }
+    .theme h4 { margin: 0 0 8px 0; font: 800 13px ui-monospace,monospace; color:#cfe1ff; letter-spacing:.3px; }
+    .theme p { margin: 0; color:#b8c9ff; font: 13px ui-monospace,monospace; }
+
+    /* ===== Game Glimpse (clean & closer to your game) ===== */
+    .glimpse {
+      margin-top: 16px;
+      background: rgba(8,12,24,.6); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; padding: 14px;
+    }
+    .glimpse h3 { margin: 0 0 12px 0; font: 700 13px ui-monospace,monospace; color:#cfe1ff; }
+
+    .mini-frame{
+      position: relative;
+      border-radius: 14px;
+      background: #0b1020;
+      border: 1px solid rgba(255,255,255,.08);
+      padding: 10px;
+      box-shadow: inset 0 0 0 6px rgba(255,255,255,.03);
+      height: 220px;
+    }
+    .mini-row{
+      display: grid; grid-template-columns: 1fr 6px 1fr; gap: 10px; height: 100%;
+    }
+    .mini-canvas{
+      position: relative; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255,255,255,.06);
+      background: linear-gradient(#121a2a, #0f1423);
+    }
+    .mini-canvas.right{ background: linear-gradient(#111720, #0e1220); }
+    .mini-divider{ background: rgba(255,255,255,.08); border-radius: 2px; }
+
+    /* ground & walls */
+    .m-wall{ position:absolute; background:#18233b; opacity:.7 }
+    .m-wall.left{ left:0; top:0; bottom:0; width:6px; }
+    .m-wall.right{ right:0; top:0; bottom:0; width:6px; }
+    .m-wall.top{ top:0; left:0; right:0; height:6px; }
+
+    .m-ground{ position:absolute; left:6px; right:6px; bottom:10px; height:36px; background:#2f3a62; border-radius:6px; }
+    .right .m-ground{ background:#2a3558; }
+
+    .m-door{ position:absolute; width:18px; height:32px; right:18px; bottom:46px; background:#ffd166; border-radius:4px; box-shadow:0 3px 0 rgba(0,0,0,.25) }
+    .m-player{ position:absolute; width:14px; height:22px; left:22px; bottom:46px; background:#7FD9FF; border-radius:3px; animation: bob 2.8s ease-in-out infinite; }
+    .m-player.left{ background:#9AF47C; animation-delay:.4s }
+    @keyframes bob{ 0%,100%{ transform: translateY(0) } 50%{ transform: translateY(-8px) } }
+
+    .footer-note { margin-top: 16px; color:#9fb7ff; font: 12px ui-monospace,monospace; text-align:center; opacity:.9; }
+    .credit { text-align:center; opacity:.7; font: 12px ui-monospace,monospace; margin-top: 8px; }
+
+    .float { animation: updown 4.6s ease-in-out infinite; }
+    @keyframes updown { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+    
+  </style>
+</head>
+<body>
+  <!-- Animated background -->
+  <div class="bg" aria-hidden="true">
+    <div class="stars"></div>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <main class="wrap">
+    <section class="card">
+      <div class="top">
+        <div class="logo float">
+          <div class="mark" aria-hidden="true"></div>
+          <div>
+            <h1>Dual-Screen Platformer</h1>
+            <p class="tag">Two screens. One mind. Reach both doors in perfect sync.</p>
+          </div>
+        </div>
+        <div class="cta">
+          <button id="continueBtn" class="btn btn-ghost" style="display:none">Continue</button>
+          <button id="playBtn" class="btn btn-primary">Play</button>
+        </div>
+      </div>
+
+      <!-- Level Path -->
+      <div class="path">
+        <h3>Levels</h3>
+        <div class="track" id="levelTrack">
+          <!-- pattern: seg | node | seg | node | seg | node | seg | node | seg | node | seg tail -->
+          <div class="seg" data-seg="0" style="grid-column:1"></div>
+          <button class="node" data-level="1" style="grid-column:2">1</button>
+          <div class="seg" data-seg="1" style="grid-column:3"></div>
+          <button class="node" data-level="2" style="grid-column:4">2</button>
+          <div class="seg" data-seg="2" style="grid-column:5"></div>
+          <button class="node" data-level="3" style="grid-column:6">3</button>
+          <div class="seg" data-seg="3" style="grid-column:7"></div>
+          <button class="node" data-level="4" style="grid-column:8">4</button>
+          <div class="seg" data-seg="4" style="grid-column:9"></div>
+          <button class="node" data-level="5" style="grid-column:10">5</button>
+          <div class="seg" data-seg="5" style="grid-column:11"></div>
+          <div class="soon" style="grid-column:12 / span 8">Coming soon</div>
+        </div>
+      </div>
+
+      <!-- Themes -->
+      <div class="themes">
+        <div class="theme">
+          <h4>Symmetry</h4>
+          <p>Both characters share inputs, but their worlds diverge. We design mirrored paths that still demand independent reading.</p>
+        </div>
+        <div class="theme">
+          <h4>Changing Rules</h4>
+          <p>Approach zones slide ground slices aside, widening gaps from different directions on each screen.</p>
+        </div>
+        <div class="theme">
+          <h4>Fragile</h4>
+          <p>Touch the true boundary and that side fails—only that canvas flashes red so you learn where it broke.</p>
+        </div>
+        <div class="theme">
+          <h4>Rewind</h4>
+          <p>Coyote time & jump buffering feel like a micro-rewind: late inputs still connect, so mastery is about rhythm.</p>
+        </div>
+      </div>
+
+      <!-- Game glimpse -->
+      <div class="glimpse">
+        <h3>Glimpse</h3>
+        <div class="mini-frame">
+          <div class="mini-row">
+            <div class="mini-canvas">
+              <div class="m-wall left"></div><div class="m-wall right"></div><div class="m-wall top"></div>
+              <div class="m-ground"></div>
+              <!-- a tiny platform -->
+              <div style="position:absolute;left:80px;bottom:95px;width:70px;height:10px;background:#354470;border-radius:3px"></div>
+              <div class="m-door"></div>
+              <div class="m-player left"></div>
+            </div>
+            <div class="mini-divider" aria-hidden="true"></div>
+            <div class="mini-canvas right">
+              <div class="m-wall left"></div><div class="m-wall right"></div><div class="m-wall top"></div>
+              <div class="m-ground"></div>
+              <!-- different tiny platform layout -->
+              <div style="position:absolute;left:140px;bottom:120px;width:50px;height:10px;background:#303d69;border-radius:3px"></div>
+              <div class="m-door"></div>
+              <div class="m-player"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="footer-note">Built with love by <strong>Brute Force</strong>. Settings and accessibility live inside the game.</p>
+      <p class="credit">© Brute Force — prototype build</p>
+    </section>
+  </main>
+
+  <script>
+    // Read last played level saved by the game (you can save it after setLevel/restart).
+    const last = parseInt(localStorage.getItem('DSP_LAST_LEVEL') || 'NaN', 10);
+    const continueBtn = document.getElementById('continueBtn');
+
+    // Show Continue if available
+    if (Number.isFinite(last) && last >= 1 && last <= 5) {
+      continueBtn.style.display = 'inline-block';
+      continueBtn.textContent = `Continue (Level ${last})`;
+      continueBtn.addEventListener('click', () => {
+        location.href = `game.html?level=${last}`;
+      });
+    }
+
+    // Clicking Play goes to last unlocked (or 1)
+    document.getElementById('playBtn').addEventListener('click', () => {
+      const lvl = (Number.isFinite(last) && last >= 1) ? last : 1;
+      location.href = `game.html?level=${lvl}`;
+    });
+
+    // Level nodes: navigate to that level
+    document.querySelectorAll('.node').forEach(n => {
+      n.addEventListener('click', () => {
+        const level = parseInt(n.dataset.level, 10);
+        if (Number.isFinite(level)) location.href = `game.html?level=${level}`;
+      });
+    });
+
+    // Paint progress: unlocked nodes/segs are green; others dotted.
+    // Define the highest unlocked level. If none saved, default to 1 (only node 1 unlocked).
+    const unlockedMax = (Number.isFinite(last) && last >= 1) ? Math.max(1, Math.min(5, last)) : 1;
+
+    // Mark nodes
+    document.querySelectorAll('.node').forEach(n => {
+      const level = parseInt(n.dataset.level, 10);
+      if (level <= unlockedMax) n.classList.add('unlocked');
+    });
+
+    // Mark segments: seg[0] is before node1; seg[1] between 1&2; ... seg[4] between 4&5; seg[5] tail after node5
+    // We'll unlock segments up to the current node (so the line up to the unlocked node is green).
+    for (let i = 0; i <= 5; i++) {
+      const seg = document.querySelector(`.seg[data-seg="${i}"]`);
+      if (!seg) continue;
+      // Seg 0 becomes green if level >= 1, seg1 if level >= 2, ... seg4 if level >=5. Tail (seg5) stays dotted.
+      if (i <= unlockedMax - 1) seg.classList.add('unlocked');
+    }
+  </script>
+</body>
+</html>
